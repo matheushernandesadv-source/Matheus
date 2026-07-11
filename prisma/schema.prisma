@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusMotorista {
+  ATIVO
+  INATIVO
+}
+
+enum StatusRota {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+enum TipoLancamento {
+  RECEITA
+  DESPESA
+}
+
+model Cliente {
+  id        String   @id @default(cuid())
+  nome      String
+  cnpj      String?
+  contato   String?
+  telefone  String?
+  email     String?
+  createdAt DateTime @default(now())
+  rotas     Rota[]
+}
+
+model Motorista {
+  id        String          @id @default(cuid())
+  nome      String
+  cpf       String?
+  cnh       String?
+  telefone  String?
+  status    StatusMotorista @default(ATIVO)
+  createdAt DateTime        @default(now())
+  rotas     Rota[]
+}
+
+model Rota {
+  id            String     @id @default(cuid())
+  data          DateTime
+  origem        String
+  destino       String
+  clienteId     String
+  cliente       Cliente    @relation(fields: [clienteId], references: [id])
+  motoristaId   String
+  motorista     Motorista  @relation(fields: [motoristaId], references: [id])
+  placaVeiculo  String?
+  valorFrete    Float      @default(0)
+  despesas      Float      @default(0)
+  status        StatusRota @default(PENDENTE)
+  observacoes   String?
+  createdAt     DateTime   @default(now())
+  lancamentos   LancamentoFinanceiro[]
+}
+
+model LancamentoFinanceiro {
+  id          String         @id @default(cuid())
+  tipo        TipoLancamento
+  descricao   String
+  categoria   String?
+  valor       Float
+  data        DateTime
+  rotaId      String?
+  rota        Rota?          @relation(fields: [rotaId], references: [id])
+  createdAt   DateTime       @default(now())
+}
