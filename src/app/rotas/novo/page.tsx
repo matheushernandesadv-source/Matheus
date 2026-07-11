@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import RotaForm from "../RotaForm";
 
+export const dynamic = "force-dynamic";
+
 export default async function NovaRotaPage() {
   const [clientes, motoristas] = await Promise.all([
     prisma.cliente.findMany({ orderBy: { nome: "asc" } }),
