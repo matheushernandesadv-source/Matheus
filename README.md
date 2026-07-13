@@ -7,6 +7,7 @@ frete, despesas e saldo).
 
 ## Funcionalidades
 
+- **Login**: cada pessoa da equipe entra com seu próprio e-mail e senha.
 - **Dashboard**: resumo do mês (receitas, despesas, lucro), rotas do dia e
   atalhos rápidos.
 - **Rotas**: cadastro das rotas diárias com origem, destino, cliente,
@@ -15,6 +16,8 @@ frete, despesas e saldo).
 - **Clientes**: cadastro das transportadoras que contratam os serviços.
 - **Financeiro**: lançamentos avulsos de receita/despesa e visão
   consolidada com o resultado das rotas.
+- **Usuários**: cadastro de novas contas de acesso (feito de dentro do
+  próprio app, por quem já está logado).
 
 ## Stack
 
@@ -30,11 +33,14 @@ npm install
 cp .env.example .env
 # edite .env e coloque sua DATABASE_URL do Postgres
 npx prisma migrate deploy
-npm run db:seed   # opcional: popula com dados de exemplo
+npm run db:seed                                            # opcional: popula com dados de exemplo
+npm run create-user -- "voce@exemplo.com" "senha123" "Seu Nome"  # cria o primeiro login
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abra [http://localhost:3000](http://localhost:3000) e entre com o e-mail/senha
+criados acima. Depois de logado, novas contas podem ser criadas direto pela
+tela **Usuários** do app.
 
 ## Scripts
 
@@ -43,6 +49,8 @@ Abra [http://localhost:3000](http://localhost:3000).
   execução em produção
 - `npm run lint` — checagem de lint
 - `npm run db:seed` — popula o banco com dados de exemplo
+- `npm run create-user -- "email" "senha" "Nome"` — cria (ou redefine a senha
+  de) uma conta de acesso
 
 ## Deploy na Vercel
 
@@ -51,11 +59,16 @@ Abra [http://localhost:3000](http://localhost:3000).
    [neon.tech](https://neon.tech).
 2. Importe este repositório na Vercel (New Project → selecione o repositório
    → escolha a branch).
-3. Em **Settings → Environment Variables**, adicione `DATABASE_URL` com a
-   connection string do banco (se você usou a integração de Storage da
-   própria Vercel, essa variável já é criada automaticamente).
+3. Em **Settings → Environment Variables**, confirme que existe `DATABASE_URL`
+   com a connection string do banco, cole **apenas** o valor (começando com
+   `postgresql://`), sem o prefixo `DATABASE_URL=` nem aspas, marcada para os
+   ambientes Production e Preview.
 4. Faça o deploy. O build roda `prisma migrate deploy` automaticamente antes
    do `next build`, então as tabelas são criadas no primeiro deploy.
-5. (Opcional) Para popular com dados de exemplo, rode localmente
-   `DATABASE_URL="<sua-connection-string>" npm run db:seed` apontando para o
-   banco de produção.
+5. Crie o primeiro login rodando localmente, apontando para o banco de
+   produção:
+   ```bash
+   DATABASE_URL="<sua-connection-string-de-produção>" npm run create-user -- "voce@exemplo.com" "senha123" "Seu Nome"
+   ```
+6. (Opcional) Para popular com dados de exemplo, rode da mesma forma
+   `DATABASE_URL="<sua-connection-string>" npm run db:seed`.

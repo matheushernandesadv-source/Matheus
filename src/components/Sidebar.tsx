@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logout } from "@/app/auth-actions";
 
 const links = [
   { href: "/", label: "Dashboard" },
@@ -9,6 +10,7 @@ const links = [
   { href: "/motoristas", label: "Motoristas" },
   { href: "/clientes", label: "Clientes" },
   { href: "/financeiro", label: "Financeiro" },
+  { href: "/usuarios", label: "Usuários" },
 ];
 
 function useIsActive() {
@@ -16,7 +18,7 @@ function useIsActive() {
   return (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 }
 
-export function Sidebar() {
+export function Sidebar({ userName }: { userName: string }) {
   const isActive = useIsActive();
 
   return (
@@ -42,15 +44,25 @@ export function Sidebar() {
           </Link>
         ))}
       </nav>
+      <div className="border-t border-slate-200 px-5 py-4 space-y-2">
+        <p className="text-sm text-slate-600 truncate" title={userName}>
+          {userName}
+        </p>
+        <form action={logout}>
+          <button type="submit" className="text-sm font-medium text-slate-500 hover:text-slate-900">
+            Sair
+          </button>
+        </form>
+      </div>
     </aside>
   );
 }
 
-export function MobileNav() {
+export function MobileNav({ userName }: { userName: string }) {
   const isActive = useIsActive();
 
   return (
-    <nav className="sm:hidden sticky top-0 z-10 flex overflow-x-auto border-b border-slate-200 bg-white px-2 py-2 gap-1">
+    <nav className="sm:hidden sticky top-0 z-10 flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-2 py-2">
       {links.map((link) => (
         <Link
           key={link.href}
@@ -62,6 +74,15 @@ export function MobileNav() {
           {link.label}
         </Link>
       ))}
+      <form action={logout} className="ml-auto shrink-0">
+        <button
+          type="submit"
+          className="whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-100"
+          title={userName}
+        >
+          Sair
+        </button>
+      </form>
     </nav>
   );
 }
